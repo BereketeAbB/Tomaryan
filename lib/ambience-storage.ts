@@ -7,11 +7,16 @@ export function subscribeAmbienceMuted(onChange: () => void): () => void {
   return () => muteListeners.delete(onChange);
 }
 
+/** Default: muted until the user turns sound on */
 export function getAmbienceMuted(): boolean {
   if (typeof window === "undefined") {
-    return false;
+    return true;
   }
-  return localStorage.getItem(MUTED_KEY) === "true";
+  const stored = localStorage.getItem(MUTED_KEY);
+  if (stored === null) {
+    return true;
+  }
+  return stored === "true";
 }
 
 export function setAmbienceMuted(muted: boolean): void {

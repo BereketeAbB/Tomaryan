@@ -48,7 +48,7 @@ Add files to [`content/levels/index.ts`](content/levels/index.ts) when you creat
 
 ## Audio
 
-Place a loopable MP3/OGG per level under `public/audio/levels/` and set `audio` in the level JSON. Audio fades in after you press **ጀምር**; use **ድምጽ** / **ድምጽ ጠፍ** to mute (preference is saved).
+Place a loopable MP3/OGG per level under `public/audio/levels/` and set `audio` in the level JSON. Sound is **off by default** during a level; tap **ድምፅ** to turn it on (saved in the browser).
 
 ## Font
 

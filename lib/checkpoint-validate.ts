@@ -27,6 +27,9 @@ export function isCheckpointValid(
   ) {
     return false;
   }
+  if (checkpoint.phase === "gz" && mode === "am") {
+    return false;
+  }
   if (checkpoint.phase === "am") {
     if (!modeIncludesAmharic(mode)) {
       return false;

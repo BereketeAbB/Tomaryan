@@ -26,6 +26,7 @@ import {
   advanceAfterPhaseComplete,
   filterItems,
   getExpectedText,
+  segmentStateForItem,
 } from "@/lib/segments";
 import { isPhaseComplete } from "@/lib/typing";
 import type { Level, ScriptMode, SegmentPhase } from "@/lib/types";
@@ -65,13 +66,36 @@ function applyCheckpoint(cp: ReturnType<typeof getCheckpoint>) {
   };
 }
 
-function blankRunState(itemIndex: number) {
+function blankRunState(
+  itemIndex: number,
+  items: ReturnType<typeof filterItems>,
+  mode: ScriptMode,
+) {
+  const item = items[itemIndex];
+  const segment = item
+    ? segmentStateForItem(mode, item)
+    : { phase: "gz" as SegmentPhase, referenceGz: null as string | null };
   return {
     itemIndex,
-    phase: "gz" as SegmentPhase,
+    phase: segment.phase,
     typed: "",
-    referenceGz: null as string | null,
+    referenceGz: segment.referenceGz,
     completed: [] as CompletedLine[],
+  };
+}
+
+function freshRunState(
+  itemIndex: number,
+  items: ReturnType<typeof filterItems>,
+  mode: ScriptMode,
+) {
+  const blank = blankRunState(itemIndex, items, mode);
+  return {
+    itemIndex: blank.itemIndex,
+    phase: blank.phase,
+    typed: blank.typed,
+    referenceGz: blank.referenceGz,
+    furthestItemIndex: itemIndex,
   };
 }
 
@@ -82,7 +106,10 @@ export function TypingArena({
   resume,
   startMilestoneIndex,
 }: TypingArenaProps) {
-  const items = useMemo(() => filterItems(level.items), [level.items]);
+  const items = useMemo(
+    () => filterItems(level.items, mode),
+    [level.items, mode],
+  );
   const milestones = useMemo(() => getMilestones(level), [level]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -112,17 +139,13 @@ export function TypingArena({
 
   const initial = useMemo(() => {
     if (startFresh) {
-      return {
-        ...applyCheckpoint(null),
-        itemIndex: freshStartIndex,
-        furthestItemIndex: freshStartIndex,
-      };
+      return freshRunState(freshStartIndex, items, mode);
     }
     if (validCp && (resume || playState === "playing")) {
       return applyCheckpoint(validCp);
     }
-    return applyCheckpoint(null);
-  }, [startFresh, freshStartIndex, validCp, resume, playState]);
+    return freshRunState(0, items, mode);
+  }, [startFresh, freshStartIndex, validCp, resume, playState, items, mode]);
 
   const [itemIndex, setItemIndex] = useState(initial.itemIndex);
   const [phase, setPhase] = useState<SegmentPhase>(initial.phase);
@@ -200,7 +223,7 @@ export function TypingArena({
   const jumpToMilestone = useCallback(
     (milestoneIndex: number) => {
       const start = startItemIndexForMilestone(level, milestoneIndex);
-      const next = blankRunState(start);
+      const next = blankRunState(start, items, mode);
       setItemIndex(next.itemIndex);
       setPhase(next.phase);
       setTyped(next.typed);
@@ -212,14 +235,14 @@ export function TypingArena({
         levelId: level.id,
         mode,
         itemIndex: start,
-        phase: "gz",
-        referenceGz: null,
+        phase: next.phase,
+        referenceGz: next.referenceGz,
         typed: "",
         furthestItemIndex,
         updatedAt: Date.now(),
       });
     },
-    [level, mode, furthestItemIndex],
+    [level, mode, furthestItemIndex, items],
   );
 
   const handleComplete = useCallback(
@@ -264,11 +287,18 @@ export function TypingArena({
 
       setItemIndex(result.itemIndex);
       bumpFurthest(result.itemIndex);
-      setPhase(result.phase);
-      setReferenceGz(null);
+      const nextItem = items[result.itemIndex];
+      if (nextItem) {
+        const segment = segmentStateForItem(mode, nextItem);
+        setPhase(segment.phase);
+        setReferenceGz(segment.referenceGz);
+      } else {
+        setPhase(result.phase);
+        setReferenceGz(null);
+      }
       setTyped("");
     },
-    [itemIndex, items.length, mode, level.id, bumpFurthest],
+    [itemIndex, items, mode, level.id, bumpFurthest],
   );
 
   const onChange = (value: string) => {
@@ -286,7 +316,7 @@ export function TypingArena({
   const resetProgress = () => {
     const start = startItemIndexForMilestone(level, 0);
     clearCheckpoint(level.id, mode);
-    const next = blankRunState(start);
+    const next = blankRunState(start, items, mode);
     setItemIndex(next.itemIndex);
     setPhase(next.phase);
     setTyped(next.typed);

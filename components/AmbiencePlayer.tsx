@@ -30,7 +30,7 @@ export function AmbiencePlayer({
   const muted = useSyncExternalStore(
     subscribeAmbienceMuted,
     getAmbienceMuted,
-    () => false,
+    () => true,
   );
 
   const clearFade = useCallback(() => {

@@ -37,7 +37,7 @@ export function HomeClient({ levels }: HomeClientProps) {
         <h2 className="text-sm font-medium text-[var(--wood-muted)]">አማልክት</h2>
         <ModeSelector value={mode} onChange={onModeChange} />
         <p className="text-xs text-[var(--wood-muted)]">
-          በሁሉም ሁኔታ ግዕዝ በመጀመሪያ ይጻፋል። ቁኝት በአሳሽ ውስጥ ይቀመጣል።
+          ግዕዝ ወይም ሁለቱም — ግዕዝ በመጀመሪያ። አማርኛ — ግዕዝ ማስታወሻ ብቻ። ቁኝት በአሳሽ ውስጥ ይቀመጣል።
         </p>
       </section>
 
