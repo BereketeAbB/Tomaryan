@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+:root {
+  --wood-bg: #f4e8d8;
+  --wood-foreground: #5c4033;
+  --wood-muted: #7a6258;
+  --wood-surface: #ebe0d0;
+  --wood-border: #c4a574;
+  --wood-accent: #8b6914;
+  --wood-accent-soft: #e8d4b8;
+  --wood-error: #8b2e2e;
+  --wood-error-soft: #f0d4d4;
+}
+
+.dark {
+  --wood-bg: #2a1f18;
+  --wood-foreground: #e8dcc8;
+  --wood-muted: #a89888;
+  --wood-surface: #352820;
+  --wood-border: #5c4033;
+  --wood-accent: #c4a574;
+  --wood-accent-soft: #3d2e24;
+  --wood-error: #e8a0a0;
+  --wood-error-soft: #4a2828;
+}
+
+@theme inline {
+  --color-background: var(--wood-bg);
+  --color-foreground: var(--wood-foreground);
+  --font-sans: var(--font-abba-garima);
+}
+
+body {
+  background: var(--wood-bg);
+  color: var(--wood-foreground);
+  font-family: var(--font-abba-garima), system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+@keyframes typing-cursor-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+
+.typing-line {
+  letter-spacing: normal;
+}
+
+.typing-word {
+  letter-spacing: 0.02em;
+}
+
+.typing-word .typing-grapheme {
+  display: inline-block;
+  margin-inline-end: 0.02em;
+}
+
+.typing-word-gap {
+  margin-inline: 0.2em;
+}
+
+.typing-word-gap .typing-grapheme {
+  display: inline-block;
+}
+
+.typing-cursor-cell {
+  border-bottom: 3px solid var(--wood-accent);
+  animation: typing-cursor-blink 1s ease-in-out infinite;
+}
+
+.typing-input-line {
+  border-top: 1px solid var(--wood-border);
+  padding-top: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing-cursor-cell {
+    animation: none;
+    opacity: 1;
+  }
+}
